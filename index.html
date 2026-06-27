@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dáme rande?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(240,112,32,0.85) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(240,112,32,0.6) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(110,30,75,0.7) 0%, transparent 55%),
+        linear-gradient(135deg, #6E1E4B 0%, #3D0F2A 50%, #8B2A1A 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.03em;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    #emoji {
+      font-size: clamp(5rem, 15vw, 9rem);
+      margin-bottom: 48px;
+      transition: transform 0.2s;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+    }
+
+    .btn {
+      padding: 16px 44px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+
+    #btn-ano {
+      background: #fff;
+      color: #E86A10;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    #btn-ano:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+    }
+
+    #btn-nie {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    #btn-nie.escaped {
+      position: fixed;
+    }
+
+    #success {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: pop 0.4s ease;
+      width: 100%;
+      max-width: 400px;
+      padding: 0 24px;
+    }
+
+    #success h2 {
+      font-size: clamp(1.75rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    #success p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.85);
+      text-align: center;
+    }
+
+    .date-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .form-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .date-input:focus { border-color: rgba(255,255,255,0.7); }
+    .date-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-size: 0.9375rem;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .option-label:hover { background: rgba(255,255,255,0.25); }
+
+    .option-label input[type="radio"] { display: none; }
+
+    .option-label input[type="radio"]:checked + span.radio-dot {
+      background: #fff;
+      border-color: #fff;
+    }
+
+    .option-label:has(input:checked) {
+      background: rgba(255,255,255,0.3);
+      border-color: rgba(255,255,255,0.7);
+    }
+
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5);
+      flex-shrink: 0;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radio-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange, #E86A10);
+      display: none;
+    }
+
+    .option-label:has(input:checked) .radio-dot::after { display: block; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      background: #fff;
+      color: #E86A10;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .btn-submit:hover { transform: scale(1.03); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    @keyframes pop {
+      0%   { transform: scale(0.7); opacity: 0; }
+      70%  { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main">
+    <h1>Dáme rande?</h1>
+    <div id="emoji">😐</div>
+    <div class="buttons">
+      <button class="btn" id="btn-ano">Áno 💕</button>
+      <button class="btn" id="btn-nie">Nie</button>
+    </div>
+  </div>
+
+  <div id="success">
+    <div style="font-size: clamp(4rem,10vw,7rem)">🥰</div>
+    <h2>Vedel som to!</h2>
+    <p>Vyber si čo by si chcela robiť ❤️</p>
+    <form class="date-form" id="date-form">
+      <div>
+        <label class="form-label" for="datum">Dátum (nepovinné)</label>
+        <input class="date-input" type="date" id="datum" name="datum" />
+      </div>
+      <div>
+        <label class="form-label">Čo by si chcela? *</label>
+        <div class="options">
+          <label class="option-label">
+            <input type="radio" name="moznost" value="🚶 Prechádzka" required />
+            <span class="radio-dot"></span>
+            🚶 Prechádzka
+          </label>
+          <label class="option-label">
+            <input type="radio" name="moznost" value="🍽️ Večera" />
+            <span class="radio-dot"></span>
+            🍽️ Večera
+          </label>
+          <label class="option-label">
+            <input type="radio" name="moznost" value="🎁 Prekvap ma" />
+            <span class="radio-dot"></span>
+            🎁 Prekvap ma
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">Teším sa 🎉</button>
+    </form>
+  </div>
+
+  <script>
+    const emoji   = document.getElementById('emoji');
+    const btnNie  = document.getElementById('btn-nie');
+    const btnAno  = document.getElementById('btn-ano');
+    const main    = document.getElementById('main');
+    const success = document.getElementById('success');
+
+
+    let escaped = false;
+
+    function moveNie() {
+      if (!escaped) {
+        const rect = btnNie.getBoundingClientRect();
+        btnNie.style.left = rect.left + 'px';
+        btnNie.style.top  = rect.top  + 'px';
+        btnNie.classList.add('escaped');
+        escaped = true;
+      }
+      const margin = 80;
+      const bw = btnNie.offsetWidth;
+      const bh = btnNie.offsetHeight;
+      const maxX = window.innerWidth  - bw - margin;
+      const maxY = window.innerHeight - bh - margin;
+      const x = Math.random() * (maxX - margin) + margin;
+      const y = Math.random() * (maxY - margin) + margin;
+      btnNie.style.left = x + 'px';
+      btnNie.style.top  = y + 'px';
+      emoji.textContent = '🥺';
+    }
+
+    btnNie.addEventListener('mouseenter', moveNie);
+    btnNie.addEventListener('touchstart', (e) => { e.preventDefault(); moveNie(); });
+
+    btnAno.addEventListener('mouseenter', () => { emoji.textContent = '😍'; });
+    btnAno.addEventListener('mouseleave', () => { emoji.textContent = '😐'; });
+
+    document.getElementById('datum').min = new Date().toISOString().split('T')[0];
+
+    btnAno.addEventListener('click', () => {
+      main.style.display    = 'none';
+      success.style.display = 'flex';
+    });
+
+    document.getElementById('date-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const moznost = document.querySelector('input[name="moznost"]:checked');
+      if (!moznost) return;
+      const datum = document.getElementById('datum').value;
+      const btn = e.target.querySelector('.btn-submit');
+      btn.disabled = true;
+      btn.textContent = 'Posielam...';
+      const data = { moznost: moznost.value, datum: datum || 'Nevybraný' };
+      try {
+        await fetch('https://formspree.io/f/mzdlrnnl', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        btn.textContent = 'Odoslané ❤️';
+      } catch {
+        btn.textContent = 'Skús znova';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
